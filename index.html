@@ -304,7 +304,7 @@ function shoppingList(){
   const rows=snap?Object.entries(S.shopItems).filter(([,x])=>!x.x).sort((a,b)=>a[1].o-b[1].o).map(([k,x])=>({k,t:x.t})):shoppingItems(meals).map(t=>({k:encodeURIComponent(from+"|"+to+"|"+t),t}));
   const li=r=>ed?`<li class="shop-edit"><input type="checkbox" data-shop-check="${r.k}"${S.shopChecked[r.k]?" checked":""}><input data-shop-item="${r.k}" value="${qa(r.t)}" aria-label="${U().shopItem}"><button class="ghost" data-shop-rm="${r.k}" aria-label="${U().shopRm}">✕</button></li>`:`<li><label><input type="checkbox" data-shop-check="${r.k}"${S.shopChecked[r.k]?" checked":""}> ${r.t}</label></li>`;
   const addRow=ed?`<li class="shop-edit"><div class="combo-box"><input id="shop-new" placeholder="${U().shopNew}" autocomplete="off"><button type="button" class="ghost" data-combo aria-label="${U().itemsPick}">▾</button><div class="combo-list" id="shop-combo" hidden>${Object.entries(S.groups).map(([id,g])=>`<button type="button" data-combo-group="${qa(id)}">📦 ${g.name} (${(g.items||[]).length})</button>`).join("")}${catalog().map(c=>`<button type="button" data-combo-pick="${qa(c.n)}">${c.n}</button>`).join("")}</div></div><button class="ghost" data-shop-add>${U().shopAdd}</button></li>`:"";
-  return `<section class="shopping" id="shopping-list"${S.shopVisible?"":" hidden"}><h2>${U().shoppingFor(range)}</h2>${rows.length||ed?`<ul>${rows.map(li).join("")}${addRow}</ul>`:`<p class="empty">${U().noShopping}</p>`}${S.shopAsk?`<div class="shop-ask"><p>${U().archAsk}${SY.code?" "+U().delShopAll:""}</p><p style="display:flex;gap:8px;flex-wrap:wrap;margin:0"><button class="ghost" data-shop-archive>${U().archSave}</button><button class="ghost" data-shop-discard>${U().archDiscard}</button><button class="ghost" data-shop-cancel-del>${U().cancel}</button></p></div>`:`<p style="margin:18px 0 0;display:flex;gap:8px;flex-wrap:wrap">${ed?`<button class="ghost" data-shop-done>${U().shopDone}</button>`:`<button class="ghost" data-shop-edit>${U().shopEdit}</button>`}<button class="ghost" data-shop-delete>${U().delShop}</button></p>`}</section>`;
+  return `<section class="shopping" id="shopping-list"${S.shopVisible?"":" hidden"}><h2>${U().shoppingFor(range)}</h2>${rows.length||ed?`<ul>${rows.map(li).join("")}${addRow}</ul>`:`<p class="empty">${U().noShopping}</p>`}${S.shopAsk?`<div class="shop-ask"><p>${U().archAsk}${SY.code?" "+U().delShopAll:""}</p><p style="display:flex;gap:8px;flex-wrap:wrap;margin:0"><button class="ghost" data-shop-archive>${U().archSave}</button><button class="ghost" data-shop-discard>${U().archDiscard}</button><button class="ghost" data-shop-cancel-del>${U().cancel}</button></p></div>`:`<p style="margin:18px 0 0;display:flex;gap:8px;flex-wrap:wrap">${ed?`<button class="ghost" data-shop-done>${U().shopDone}</button>`:`<button class="ghost" data-shop-edit>${U().shopEdit}</button>`}${rows.length?`<button class="ghost" data-shop-copy aria-live="polite">${U().shopCopy}</button>`:""}${rows.length&&navigator.share?`<button class="ghost" data-shop-share aria-live="polite">${U().shopShare}</button>`:""}<button class="ghost" data-shop-delete>${U().delShop}</button></p>`}</section>`;
 }
 function cal(){
   const [y,m]=S.view.split("-").map(Number),today=key(new Date());
@@ -472,6 +472,8 @@ document.addEventListener("click",e=>{
     saveShop();sPut("shop",{from:e.from,to:e.to,snap:1,items:S.shopItems});
   }
   else if(q("arch-del")){if(!confirm(U().archDelAsk))return;const id=b.dataset.archDel;delete S.archive[id];saveArchive();sPut("archive/"+id,null)}
+  else if(q("shop-copy")){shopCopy(b);return}
+  else if(q("shop-share")){shopShare(b);return}
   else if(q("sync")){sConnect();return}
   else return;
   if(planBtn)shopSync();
@@ -489,6 +491,10 @@ Object.assign(UI.en,{edit:"Edit dinner",editTitle:"Edit dinner",saveEdit:"Save c
 Object.assign(UI.no,{edit:"Rediger middag",editTitle:"Rediger middag",saveEdit:"Lagre endringer",cancel:"Avbryt"});
 Object.assign(UI.en,{shopEdit:"Edit list",shopDone:"Done",shopNew:"Add item...",shopAdd:"Add",shopRm:"Remove",shopItem:"Item"});
 Object.assign(UI.no,{shopEdit:"Rediger liste",shopDone:"Ferdig",shopNew:"Legg til vare...",shopAdd:"Legg til",shopRm:"Fjern",shopItem:"Vare"});
+Object.assign(UI.en,{shopCopy:"Copy list",shopCopied:"Copied ✓",shopCopyFail:"Could not copy"});
+Object.assign(UI.no,{shopCopy:"Kopier liste",shopCopied:"Kopiert ✓",shopCopyFail:"Kunne ikke kopiere"});
+Object.assign(UI.en,{shopShare:"Share",shopShareFail:"Could not share"});
+Object.assign(UI.no,{shopShare:"Del",shopShareFail:"Kunne ikke dele"});
 Object.assign(UI.en,{dinnersNav:"Dinners",moreNav:"More",langL:"Language",close:"Close menu"});
 Object.assign(UI.no,{dinnersNav:"Middager",moreNav:"Mer",langL:"Språk",close:"Lukk meny"});
 Object.assign(UI.en,{archTab:"Archive",archSave:"Save to archive",archDiscard:"Discard",archAsk:"What should happen to this shopping list?",archEmpty:"No archived lists yet. When you delete a shopping list you can save it here.",archUse:"Use again",archDel:"Delete",archDelAsk:"Delete this archived list?",archReplace:"Replace the current shopping list?",archItems:"items",archSaved:"Saved"});
@@ -569,6 +575,45 @@ function shopMigrate(){
   S.shopChecked=ck;
   sPut("shop",{from:S.shopFrom,to:S.shopTo,snap:1,items:S.shopItems});
   for(const k in ck)sPut("shop/checked/"+sk(k),true);
+}
+/* copy the shopping list as plain text: a title line, then one "- item" per line */
+function shopCopyText(prefix="- "){
+  const sec=document.getElementById("shopping-list");if(!sec)return "";
+  const lines=[];
+  for(const li of sec.querySelectorAll("li")){
+    const inp=li.querySelector("input[data-shop-item]"),lab=li.querySelector("label");
+    const t=(inp?inp.value:lab?lab.textContent:"").trim();
+    if(t)lines.push(prefix+t);
+  }
+  if(!lines.length)return "";
+  return sec.querySelector("h2").textContent.trim()+"\n"+lines.join("\n");
+}
+async function shopCopy(btn){
+  const text=shopCopyText();if(!text)return;
+  let ok=false;
+  try{await navigator.clipboard.writeText(text);ok=true}
+  catch(e){ /* fallback for older browsers or non-secure pages */
+    try{
+      const a=document.createElement("textarea");
+      a.value=text;a.setAttribute("readonly","");a.style.cssText="position:fixed;top:0;left:0;opacity:0";
+      document.body.appendChild(a);a.select();a.setSelectionRange(0,text.length);
+      ok=document.execCommand("copy");a.remove();
+    }catch(e2){}
+  }
+  btn.textContent=ok?U().shopCopied:U().shopCopyFail;
+  clearTimeout(btn._t);
+  btn._t=setTimeout(()=>{if(btn.isConnected)btn.textContent=U().shopCopy},2000);
+}
+/* open the phone's share sheet (Notes, Messages, ...) with the list as plain lines */
+async function shopShare(btn){
+  const text=shopCopyText("");if(!text)return;
+  try{await navigator.share({text})}
+  catch(e){
+    if(e&&e.name==="AbortError")return; /* the person closed the share sheet */
+    btn.textContent=U().shopShareFail;
+    clearTimeout(btn._t);
+    btn._t=setTimeout(()=>{if(btn.isConnected)btn.textContent=U().shopShare},2000);
+  }
 }
 function shopRemove(save){
   if(save){
