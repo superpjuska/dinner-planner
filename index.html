@@ -497,6 +497,8 @@ Object.assign(UI.en,{shopShare:"Share",shopShareFail:"Could not share"});
 Object.assign(UI.no,{shopShare:"Del",shopShareFail:"Kunne ikke dele"});
 Object.assign(UI.en,{shopPlanTitle:r=>"Dinners and shopping list: "+r});
 Object.assign(UI.no,{shopPlanTitle:r=>"Middager og handleliste: "+r});
+Object.assign(UI.en,{shopCopyNone:"Nothing left to copy"});
+Object.assign(UI.no,{shopCopyNone:"Ingenting igjen å kopiere"});
 Object.assign(UI.en,{dinnersNav:"Dinners",moreNav:"More",langL:"Language",close:"Close menu"});
 Object.assign(UI.no,{dinnersNav:"Middager",moreNav:"Mer",langL:"Språk",close:"Lukk meny"});
 Object.assign(UI.en,{archTab:"Archive",archSave:"Save to archive",archDiscard:"Discard",archAsk:"What should happen to this shopping list?",archEmpty:"No archived lists yet. When you delete a shopping list you can save it here.",archUse:"Use again",archDel:"Delete",archDelAsk:"Delete this archived list?",archReplace:"Replace the current shopping list?",archItems:"items",archSaved:"Saved"});
@@ -578,11 +580,12 @@ function shopMigrate(){
   sPut("shop",{from:S.shopFrom,to:S.shopTo,snap:1,items:S.shopItems});
   for(const k in ck)sPut("shop/checked/"+sk(k),true);
 }
-/* copy the plan as plain text: a title, the dinners, a divider, then the shopping list (one line per item) */
+/* copy the plan as plain text: a title, the dinners, a divider, then the shopping list (ticked items left out) */
 function shopCopyText(prefix="- "){
   const sec=document.getElementById("shopping-list");if(!sec)return "";
   const items=[];
   for(const li of sec.querySelectorAll("li")){
+    const cb=li.querySelector("input[data-shop-check]");if(cb&&cb.checked)continue; /* already ticked off: leave it out */
     const inp=li.querySelector("input[data-shop-item]"),lab=li.querySelector("label");
     const t=(inp?inp.value:lab?lab.textContent:"").trim();
     if(t)items.push(prefix+t);
@@ -598,8 +601,13 @@ function shopCopyText(prefix="- "){
   out.push(U().shopping,...items);
   return out.join("\n");
 }
+function shopFlash(btn,msg,back){ /* show a short message on the button, then restore it */
+  btn.textContent=msg;clearTimeout(btn._t);
+  btn._t=setTimeout(()=>{if(btn.isConnected)btn.textContent=back},2000);
+}
 async function shopCopy(btn){
-  const text=shopCopyText();if(!text)return;
+  const text=shopCopyText();
+  if(!text){shopFlash(btn,U().shopCopyNone,U().shopCopy);return}
   let ok=false;
   try{await navigator.clipboard.writeText(text);ok=true}
   catch(e){ /* fallback for older browsers or non-secure pages */
@@ -610,19 +618,16 @@ async function shopCopy(btn){
       ok=document.execCommand("copy");a.remove();
     }catch(e2){}
   }
-  btn.textContent=ok?U().shopCopied:U().shopCopyFail;
-  clearTimeout(btn._t);
-  btn._t=setTimeout(()=>{if(btn.isConnected)btn.textContent=U().shopCopy},2000);
+  shopFlash(btn,ok?U().shopCopied:U().shopCopyFail,U().shopCopy);
 }
-/* open the phone's share sheet (Notes, Messages, ...) with the list as plain lines */
+/* open the phone's share sheet (Notes, Messages, ...) with the plan as plain lines */
 async function shopShare(btn){
-  const text=shopCopyText("");if(!text)return;
+  const text=shopCopyText("");
+  if(!text){shopFlash(btn,U().shopCopyNone,U().shopShare);return}
   try{await navigator.share({text})}
   catch(e){
     if(e&&e.name==="AbortError")return; /* the person closed the share sheet */
-    btn.textContent=U().shopShareFail;
-    clearTimeout(btn._t);
-    btn._t=setTimeout(()=>{if(btn.isConnected)btn.textContent=U().shopShare},2000);
+    shopFlash(btn,U().shopShareFail,U().shopShare);
   }
 }
 function shopRemove(save){
