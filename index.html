@@ -495,6 +495,8 @@ Object.assign(UI.en,{shopCopy:"Copy list",shopCopied:"Copied ✓",shopCopyFail:"
 Object.assign(UI.no,{shopCopy:"Kopier liste",shopCopied:"Kopiert ✓",shopCopyFail:"Kunne ikke kopiere"});
 Object.assign(UI.en,{shopShare:"Share",shopShareFail:"Could not share"});
 Object.assign(UI.no,{shopShare:"Del",shopShareFail:"Kunne ikke dele"});
+Object.assign(UI.en,{shopPlanTitle:r=>"Dinners and shopping list: "+r});
+Object.assign(UI.no,{shopPlanTitle:r=>"Middager og handleliste: "+r});
 Object.assign(UI.en,{dinnersNav:"Dinners",moreNav:"More",langL:"Language",close:"Close menu"});
 Object.assign(UI.no,{dinnersNav:"Middager",moreNav:"Mer",langL:"Språk",close:"Lukk meny"});
 Object.assign(UI.en,{archTab:"Archive",archSave:"Save to archive",archDiscard:"Discard",archAsk:"What should happen to this shopping list?",archEmpty:"No archived lists yet. When you delete a shopping list you can save it here.",archUse:"Use again",archDel:"Delete",archDelAsk:"Delete this archived list?",archReplace:"Replace the current shopping list?",archItems:"items",archSaved:"Saved"});
@@ -576,17 +578,25 @@ function shopMigrate(){
   sPut("shop",{from:S.shopFrom,to:S.shopTo,snap:1,items:S.shopItems});
   for(const k in ck)sPut("shop/checked/"+sk(k),true);
 }
-/* copy the shopping list as plain text: a title line, then one "- item" per line */
+/* copy the plan as plain text: a title, the dinners, a divider, then the shopping list (one line per item) */
 function shopCopyText(prefix="- "){
   const sec=document.getElementById("shopping-list");if(!sec)return "";
-  const lines=[];
+  const items=[];
   for(const li of sec.querySelectorAll("li")){
     const inp=li.querySelector("input[data-shop-item]"),lab=li.querySelector("label");
     const t=(inp?inp.value:lab?lab.textContent:"").trim();
-    if(t)lines.push(prefix+t);
+    if(t)items.push(prefix+t);
   }
-  if(!lines.length)return "";
-  return sec.querySelector("h2").textContent.trim()+"\n"+lines.join("\n");
+  if(!items.length)return "";
+  const from=S.shopFrom||S.day,to=S.shopTo||S.day,loc=S.lang==="no"?"nb-NO":"en-GB",avail=A(),
+    fd=k=>parse(k).toLocaleDateString(loc,{day:"numeric",month:"short",year:"numeric"}),
+    un=x=>String(x).replace(/&#(\d+);/g,(m,n)=>String.fromCharCode(+n)), /* custom dinners are stored HTML-escaped */
+    dinners=Object.entries(S.pick).filter(([day,id])=>day>=from&&day<=to&&avail.some(d=>d.id===id)).sort((x,y)=>x[0]<y[0]?-1:1)
+      .map(([day,id])=>{const d=get(id);return prefix+title(day)+": "+un(d.e)+" "+un(d.n)});
+  const out=[U().shopPlanTitle(fd(from)+" \u2013 "+fd(to)),""];
+  if(dinners.length)out.push(U().dinnersNav,...dinners,"","\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500","");
+  out.push(U().shopping,...items);
+  return out.join("\n");
 }
 async function shopCopy(btn){
   const text=shopCopyText();if(!text)return;
