@@ -139,6 +139,142 @@ dialog.qty{border:1px solid var(--line);border-radius:14px;padding:18px;backgrou
 .ing-chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;font-weight:600;font-size:14px}
 .ing-chip:hover{background:var(--soft)}.ing-chip.on{background:var(--soft);color:var(--acc);border-color:transparent}
 .ing-list{list-style:none;margin:0;padding:0}.ing-list li{display:flex;gap:8px;align-items:center;margin:6px 0}.ing-list input{flex:1;min-width:0}
+/* ===== Visual refresh (styling only, no behaviour changed) ===== */
+:root{--r:18px;--sh:0 1px 2px rgba(25,50,35,.06),0 10px 26px -14px rgba(25,50,35,.24)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sh:0 1px 2px rgba(0,0,0,.45),0 12px 28px -16px rgba(0,0,0,.85)}}
+:root[data-theme="dark"]{--sh:0 1px 2px rgba(0,0,0,.45),0 12px 28px -16px rgba(0,0,0,.85)}
+html{-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(900px 320px at 50% -140px,var(--soft),transparent 72%) no-repeat,var(--bg)}
+#app{padding-bottom:128px}
+h2{letter-spacing:-.015em}
+/* header */
+.bar{align-items:center;margin-bottom:18px}
+.bar h1{display:flex;align-items:center;gap:12px;margin:0;font-size:26px}
+.bar h1::before{content:"🍽️";display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:var(--acc);font-size:21px;box-shadow:var(--sh)}
+.lang{padding-top:0}
+.lang button.sync{border-radius:12px;padding:8px 11px;background:var(--card);box-shadow:var(--sh)}
+/* buttons */
+.ghost{border-radius:12px;padding:9px 15px;box-shadow:0 1px 1px rgba(25,50,35,.05);transition:background .15s,transform .1s}
+.ghost:not(.save):not(.qok):hover{background:var(--soft)}
+button:active{transform:scale(.98)}
+.form .save{padding:12px 24px;font-weight:800;border-radius:14px;box-shadow:var(--sh)}
+button[data-shop-create]{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:800}
+/* calendar */
+.mnav{margin-bottom:12px}
+.mnav h2{font-size:21px}
+.mnav .ghost{width:40px;height:40px;padding:0;display:grid;place-items:center;font-size:20px;line-height:1}
+.mnav .ghost[data-today]{width:auto;padding:0 14px;font-size:14px}
+.week{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:12px 8px;box-shadow:var(--sh);gap:5px}
+.wh{font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding-bottom:4px}
+.day{border:0;background:transparent;border-radius:14px;min-height:58px;padding:7px 2px;transition:background .15s}
+.day:hover{background:var(--bg)}
+.day.has{background:var(--soft)}
+.day b{font-weight:600}
+.day span{font-size:20px}
+.day.today{box-shadow:inset 0 0 0 2px var(--acc)}
+.day.sel{outline:0;background:var(--acc);color:var(--acc-ink)}
+.day.sel b,.day.sel.today b{color:inherit}
+/* shopping tools and list */
+.shop-action{margin:18px 0 14px}
+.shop-action .ghost{flex:1 1 150px}
+.shop-form{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;box-shadow:var(--sh)}
+.shopping{border-radius:var(--r);box-shadow:var(--sh);border-left:4px solid var(--acc);padding:18px}
+.shopping h2{font-size:18px}
+.shopping li{margin:0;padding:7px 0;border-bottom:1px solid var(--line)}
+.shopping li:last-child{border-bottom:0}
+.shopping input[type=checkbox]{width:20px;height:20px;margin-top:3px}
+.shopping label:has(input:checked){text-decoration:line-through;opacity:.5}
+/* day and dinner cards */
+.head{margin:24px 0 12px}
+.head h2{font-size:22px}
+.cards{gap:12px}
+.card{border-radius:var(--r);padding:14px 16px;box-shadow:var(--sh);transition:transform .12s}
+.card .em{display:grid;place-items:center;width:56px;height:56px;border-radius:16px;background:var(--soft);font-size:30px}
+.card.on .em{background:rgba(255,255,255,.2)}
+.card .tm{font-size:12.5px}
+@media (hover:hover){.card:hover{transform:translateY(-1px)}}
+.other select{border-radius:12px;padding:12px 14px}
+.empty{padding:22px;text-align:center;border:1.5px dashed var(--line);border-radius:var(--r)}
+/* recipe */
+.recipe{border-radius:20px;box-shadow:var(--sh);padding:20px;margin-top:22px}
+details .recipe{box-shadow:none}
+.recipe h3{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:20px 0 8px}
+.recipe ul,.recipe ol{list-style:none;padding:0}
+.recipe ul li{margin:0;padding:8px 0;border-bottom:1px solid var(--line)}
+.recipe ul li:last-child{border-bottom:0}
+.recipe ol{counter-reset:s}
+.recipe ol li{counter-increment:s;display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:start;margin:12px 0}
+.recipe ol li::before{content:counter(s);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--soft);color:var(--acc);font-weight:800;font-size:13px}
+/* dinner list and archive */
+details{border-radius:var(--r);box-shadow:var(--sh);margin-bottom:10px;overflow:hidden}
+summary{padding:14px 16px}
+summary>span[style]{display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:var(--soft)}
+summary::after{content:"";flex:none;width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);margin:-3px 2px 0 6px;transition:transform .2s}
+details[open] summary::after{transform:rotate(225deg);margin-top:3px}
+/* forms, prices, pop-ups */
+.form input,.form textarea,.shop-form input,.off-row input,.off-row select{border-radius:12px}
+.form input:focus-visible,.form textarea:focus-visible{box-shadow:0 0 0 4px var(--soft)}
+.off-list li{border-radius:14px;box-shadow:var(--sh)}
+dialog.qty{border-radius:22px;padding:22px;box-shadow:0 24px 60px -20px rgba(0,0,0,.5)}
+dialog.qty::backdrop{background:rgba(8,16,12,.5);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+/* floating bottom navigation */
+.bnav{left:50%;right:auto;transform:translateX(-50%);width:min(560px,calc(100% - 20px));bottom:calc(10px + env(safe-area-inset-bottom,0px));padding:6px;border:1px solid var(--line);border-radius:26px;box-shadow:0 12px 32px -12px rgba(0,0,0,.35);background:var(--card);background:color-mix(in srgb,var(--card) 90%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.bnav button{font-size:11.5px}
+.more{right:max(12px,calc(50% - 280px));bottom:calc(88px + env(safe-area-inset-bottom,0px));border-radius:18px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ===== More menu and select dropdowns ===== */
+.more-back{background:rgba(8,16,12,.28)}
+.more{padding:8px;border-radius:20px;box-shadow:0 18px 44px -14px rgba(0,0,0,.45);transform-origin:bottom right;animation:menu-pop .14s ease-out}
+@keyframes menu-pop{from{opacity:0;transform:translateY(8px) scale(.97)}}
+.more .mi{gap:12px;padding:10px;border-radius:14px;font-size:15px}
+.more .mi::before{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:12px;background:var(--soft);font-size:19px}
+.more .mi[data-tab="items"]::before{content:"🥕"}
+.more .mi[data-tab="add"]::before{content:"➕"}
+.more .mi[data-tab="archive"]::before{content:"🗂️"}
+.more .mi span{flex:1}
+.more .mi small{background:var(--soft);color:var(--acc);border-radius:999px;padding:2px 9px;font-weight:800;font-size:12px}
+.more .mi:hover::before,.more .mi.on::before{background:var(--card)}
+.more .mi.on small,.more .mi:hover small{background:var(--card)}
+.more .mlang{margin:6px 4px 2px;padding:12px 6px 4px}
+.more .mlang>span{color:var(--mute);font-size:14px}
+.more .mlang .lang{padding:3px;gap:2px;background:var(--bg);border-radius:12px}
+.more .mlang .lang button{padding:6px 16px;border:0;border-radius:9px;font-weight:800}
+.more .lang button.on{background:var(--acc);color:var(--acc-ink)}
+.other select,.off-row select{appearance:none;-webkit-appearance:none;color:var(--ink);background-color:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:11px 38px 11px 14px;background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px,6px 6px;background-repeat:no-repeat}
+.off-row select{flex:1}
+.other select:focus-visible,.off-row select:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+/* ===== Bigger date picker ===== */
+.date-picker{max-width:440px;padding:14px;border-radius:20px;box-shadow:var(--sh);margin-top:8px}
+.date-picker-head{margin-bottom:12px}
+.date-picker-head strong{font-size:17px}
+.date-picker-head .ghost{width:44px;height:44px;padding:0;display:grid;place-items:center;font-size:22px;line-height:1}
+.date-picker-grid{gap:6px}
+.date-picker-grid span{font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding:6px 0}
+.date-picker-grid button{min-height:46px;font-size:16px;font-weight:600;border-radius:12px}
+.date-picker-grid button.sel{background:var(--acc);color:var(--acc-ink)}
+.date-picker-grid button.today{outline:2px solid var(--acc);outline-offset:-2px}
+/* ===== Date picker: rectangular cells, larger markings ===== */
+.date-picker{max-width:460px;padding:16px}
+.date-picker-head strong{font-size:19px}
+.date-picker-grid{gap:5px}
+.date-picker-grid span{display:grid;place-items:center;height:36px;padding:0;font-size:14px;font-weight:800;letter-spacing:0;text-transform:none}
+.date-picker-grid button{width:100%;min-height:60px;display:grid;place-items:center;padding:0;font-size:19px;font-weight:600;border-radius:14px}
+.date-picker-grid button.today{outline:0;box-shadow:inset 0 0 0 2.5px var(--acc);font-weight:800;color:var(--acc)}
+.date-picker-grid button.sel{background:var(--acc);color:var(--acc-ink);font-weight:800;box-shadow:none}
+/* ===== Date picker as a focused pop-up ===== */
+.dp-back{position:fixed;inset:0;z-index:30;width:100%;border:0;border-radius:0;padding:0;background:rgba(8,16,12,.5);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.dp-back:active{transform:none}
+.date-picker.dp-pop{position:fixed;z-index:31;left:50%;top:50%;transform:translate(-50%,-50%);width:min(640px,calc(100vw - 8px));max-width:none;margin:0;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:auto;padding:14px;border-radius:24px;border:1px solid var(--line);box-shadow:0 30px 80px -20px rgba(0,0,0,.55)}
+.dp-title{margin:0 0 12px;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.dp-actions{display:flex;justify-content:flex-end;margin-top:14px}
+body:has(.dp-pop){overflow:hidden}
+/* ===== Date range marking and confirm ===== */
+.date-picker-grid button.in{background:var(--soft)}
+.date-picker-grid button.off{opacity:.3;cursor:default;color:var(--ink)}
+.dp-range{margin:0 0 12px;font-size:15px;color:var(--mute)}
+.dp-range b{color:var(--ink)}
+.dp-actions{gap:8px}
+.dp-ok{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:800}
 </style>
 </head>
 <body>
@@ -194,7 +330,7 @@ const parseDisplayDate=value=>{
   return date.getFullYear()===+y&&date.getMonth()===+m-1&&date.getDate()===+d?key(date):null;
 };
 let S={day:key(new Date()),view:key(new Date()).slice(0,7),tab:"plan",menu:false,lang:/^(nb|nn|no)/i.test(navigator.language||"")?"no":"en",sug:{},pick:{}};
-S.shopping=false;S.shopVisible=false;S.shopPicker=false;S.shopFrom="";S.shopTo="";S.shopDraftFrom="";S.shopDraftTo="";S.shopActive="";S.shopMonth="";S.shopChecked={};
+S.shopping=false;S.shopVisible=false;S.shopPicker=false;S.shopFrom="";S.shopTo="";S.shopDraftFrom="";S.shopDraftTo="";S.shopActive="";S.shopPend="";S.shopMonth="";S.shopChecked={};
 try{const x=JSON.parse(localStorage.getItem(KEY)||"null");if(x){const mon=new Date();mon.setDate(mon.getDate()-(mon.getDay()+6)%7);const mig=o=>{const r={};for(const k in o)r[/^\d$/.test(k)?key(new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+ +k)):k]=o[k];return r};S.sug=mig(x.sug||{});S.pick=mig(x.pick||{});if(x.lang)S.lang=x.lang;}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({sug:S.sug,pick:S.pick,lang:S.lang}))}catch(e){}};
 const U=()=>UI[S.lang];const T=d=>S.lang==="no"?{...d,...NO[d.id]}:d;let C=[];try{const x=JSON.parse(localStorage.getItem(KEY+"-custom")||"[]");if(Array.isArray(x))C=x}catch(e){}
@@ -220,15 +356,19 @@ function recipe(d){
 }
 function title(k){const s=parse(k).toLocaleDateString(S.lang==="no"?"nb-NO":"en-GB",{weekday:"long",day:"numeric",month:"long"});return s.charAt(0).toUpperCase()+s.slice(1)}
 function shopCalendar(){
-  const [y,m]=S.shopMonth.split("-").map(Number),first=new Date(y,m-1,1),lead=(first.getDay()+6)%7,count=new Date(y,m,0).getDate(),activeValue=S.shopActive==="from"?S.shopDraftFrom:S.shopDraftTo,selected=parseDisplayDate(activeValue),today=key(new Date());
+  const [y,m]=S.shopMonth.split("-").map(Number),first=new Date(y,m-1,1),lead=(first.getDay()+6)%7,count=new Date(y,m,0).getDate(),today=key(new Date()),
+    isTo=S.shopActive==="to",from=parseDisplayDate(S.shopDraftFrom),
+    to=isTo?(S.shopPend||parseDisplayDate(S.shopDraftTo)):parseDisplayDate(S.shopDraftTo),
+    ranged=!!(from&&to&&from<=to); /* both ends known: mark the whole range */
   let days=U().days.map(day=>`<span>${day}</span>`).join("");
   for(let i=0;i<lead;i++)days+="<span></span>";
   for(let day=1;day<=count;day++){
-    const date=key(new Date(y,m-1,day));
-    days+=`<button type="button" class="${date===selected?"sel":""}${date===today?" today":""}" data-shop-date="${date}" aria-label="${title(date)}">${day}</button>`;
+    const date=key(new Date(y,m-1,day)),off=isTo&&from&&date<from; /* "To" cannot be before "From" */
+    const cls=[date===from||date===to?"sel":"",ranged&&date>from&&date<to?"in":"",date===today?"today":"",off?"off":""].filter(Boolean).join(" ");
+    days+=`<button type="button" class="${cls}" data-shop-date="${date}" aria-label="${title(date)}"${off?" disabled":""}>${day}</button>`;
   }
-  const month=first.toLocaleDateString(S.lang==="no"?"nb-NO":"en-GB",{month:"long",year:"numeric"});
-  return `<div class="date-picker" role="group" aria-label="${U().chooseDate}"><div class="date-picker-head"><button type="button" class="ghost" data-shop-month="-1" aria-label="${U().prev}">‹</button><strong>${month.charAt(0).toUpperCase()+month.slice(1)}</strong><button type="button" class="ghost" data-shop-month="1" aria-label="${U().next}">›</button></div><div class="date-picker-grid">${days}</div></div>`;
+  const month=first.toLocaleDateString(S.lang==="no"?"nb-NO":"en-GB",{month:"long",year:"numeric"}),fd=k=>k?displayDate(k):"\u2013";
+  return `<button type="button" class="dp-back" data-shop-cal-close aria-label="${U().cancel}"></button><div class="date-picker dp-pop" role="dialog" aria-modal="true" aria-label="${U().chooseDate}"><h3 class="dp-title">${isTo?U().to:U().from}</h3><p class="dp-range">${U().from} <b>${fd(from)}</b> &rarr; ${U().to} <b>${fd(to)}</b></p><div class="date-picker-head"><button type="button" class="ghost" data-shop-month="-1" aria-label="${U().prev}">‹</button><strong>${month.charAt(0).toUpperCase()+month.slice(1)}</strong><button type="button" class="ghost" data-shop-month="1" aria-label="${U().next}">›</button></div><div class="date-picker-grid">${days}</div><div class="dp-actions"><button type="button" class="ghost" data-shop-cal-close>${U().cancel}</button>${isTo?`<button type="button" class="ghost qok dp-ok" data-shop-cal-ok>${U().calOk}</button>`:""}</div></div>`;
 }
 /* Ingredients measured in one of these kinds of unit make the shopping list ask how much you need:
    mass = g, kg | volume = ml, dl, l | spoon = tbsp, ss | teaspoon = tsp, ts | pack = pk, pakke, pose, pack, packet | clove = fedd, clove.
@@ -439,16 +579,26 @@ document.addEventListener("click",e=>{
     S.shopActive=field;
     const selected=parseDisplayDate(field==="from"?S.shopDraftFrom:S.shopDraftTo);
     S.shopMonth=(selected||S.day).slice(0,7);
+    setTimeout(()=>{const x=document.querySelector(".dp-pop .sel")||document.querySelector(".dp-pop .date-picker-grid button");if(x)x.focus()},0);
   }
   else if(q("shop-month")){
     const [y,m]=S.shopMonth.split("-").map(Number);
     S.shopMonth=key(new Date(y,m-1+ +b.dataset.shopMonth,1)).slice(0,7);
+    {const dir=b.dataset.shopMonth;setTimeout(()=>{const x=document.querySelector('.dp-pop [data-shop-month="'+dir+'"]');if(x)x.focus()},0)}
   }
   else if(q("shop-date")){
-    if(S.shopActive==="from")S.shopDraftFrom=displayDate(b.dataset.shopDate);
-    else S.shopDraftTo=displayDate(b.dataset.shopDate);
-    S.shopActive="";
+    const picked=b.dataset.shopDate;
+    if(S.shopActive==="from"){ /* after "From", go straight on to "To" */
+      S.shopDraftFrom=displayDate(picked);
+      const to=parseDisplayDate(S.shopDraftTo);
+      if(!to||to<picked)S.shopDraftTo=displayDate(picked); /* "To" cannot be before "From" */
+      S.shopActive="to";S.shopMonth=(parseDisplayDate(S.shopDraftTo)||picked).slice(0,7);
+      setTimeout(()=>{const x=document.querySelector(".dp-pop .sel")||document.querySelector(".dp-pop .date-picker-grid button");if(x)x.focus()},0);
+    }else S.shopPend=picked; /* "To": mark it, then confirm with the button */
   }
+
+  else if(q("shop-cal-close")){S.shopActive="";S.shopPend=""}
+  else if(q("shop-cal-ok")){const v=S.shopPend||parseDisplayDate(S.shopDraftTo);if(v)S.shopDraftTo=displayDate(v);S.shopPend="";S.shopActive=""}
   else if(q("shop-create")){
     S.shopDraftFrom=document.getElementById("shop-from").value;S.shopDraftTo=document.getElementById("shop-to").value;
     const from=parseDisplayDate(S.shopDraftFrom),to=parseDisplayDate(S.shopDraftTo);
@@ -523,6 +673,8 @@ Object.assign(UI.en,{ingSearch:"Search or write an ingredient...",ingHint:"Tap a
 Object.assign(UI.no,{ingSearch:"Søk eller skriv en ingrediens...",ingHint:"Trykk på en ingrediens for å legge den til med mengde, eller skriv din egen og trykk Legg til.",ingNone:"Ingen treff. Trykk Legg til for å bruke det du skrev.",ingAdded:"Valgte ingredienser"});
 Object.assign(UI.en,{markTitle:"How much do you need?",markSub:"Type an amount like 2 kg, or a whole line like 1 garlic. Leave a field empty to keep the amount from the recipe."});
 Object.assign(UI.no,{markTitle:"Hvor mye trenger du?",markSub:"Skriv en mengde som 2 kg, eller en hel linje som 1 hvitløk. La feltet stå tomt for å beholde mengden fra oppskriften."});
+Object.assign(UI.en,{calOk:"Confirm"});
+Object.assign(UI.no,{calOk:"Bekreft"});
 Object.assign(UI.en,{dinnersNav:"Dinners",moreNav:"More",langL:"Language",close:"Close menu"});
 Object.assign(UI.no,{dinnersNav:"Middager",moreNav:"Mer",langL:"Språk",close:"Lukk meny"});
 Object.assign(UI.en,{archTab:"Archive",archSave:"Save to archive",archDiscard:"Discard",archAsk:"What should happen to this shopping list?",archEmpty:"No archived lists yet. When you delete a shopping list you can save it here.",archUse:"Use again",archDel:"Delete",archDelAsk:"Delete this archived list?",archReplace:"Replace the current shopping list?",archItems:"items",archSaved:"Saved"});
@@ -738,6 +890,7 @@ function askMarked(marked,done){
   dlg.addEventListener("close",()=>dlg.remove());
   document.body.appendChild(dlg);dlg.showModal();const first=rows.querySelector("input");if(first)first.focus();
 }
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.shopActive){S.shopActive="";S.shopPend="";render()}});
 function shopRemove(save){
   if(save){
     shopMigrate();
